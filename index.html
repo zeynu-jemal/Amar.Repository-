@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liquid Studio</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --card: #141417;
+      --nav-bg: #141417;
+      --accent: #22c55e;
+      --text: #ffffff;
+      --muted: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 120px;
+    }
+
+    .app-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .app-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    /* Device Alert Banner */
+    .mobile-warning {
+      background: #271900;
+      border: 1px solid #b45309;
+      color: #fcd34d;
+      padding: 1rem;
+      border-radius: 16px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .preview-box {
+      width: 100%;
+      height: 200px;
+      background: #000;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .timer {
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 1.25rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-grid {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-start { background: var(--accent); color: #000; }
+    .btn-stop { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* --- LIQUID NAVIGATION BAR (MATCHING SCREENSHOT) --- */
+    .nav-wrapper {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 420px;
+      height: 68px;
+      background: var(--nav-bg);
+      border-radius: 24px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+    }
+
+    .nav-btn {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      margin-top: 4px;
+      transition: opacity 0.2s;
+    }
+
+    /* Active Elevated Liquid Notch */
+    .nav-btn.active {
+      color: #ffffff;
+    }
+
+    .nav-btn.active .icon-bubble {
+      position: absolute;
+      top: -22px;
+      width: 56px;
+      height: 56px;
+      background: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    .nav-btn.active .icon-bubble svg {
+      stroke: #09090b;
+      width: 24px;
+      height: 24px;
+    }
+
+    .nav-btn.active .nav-label {
+      position: absolute;
+      bottom: 8px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Smooth Concave Cutouts on Notch Sides */
+    .nav-btn.active .icon-bubble::before {
+      content: '';
+      position: absolute;
+      top: 23px;
+      left: -19px;
+      width: 20px;
+      height: 20px;
+      background: transparent;
+      border-top-right-radius: 20px;
+      box-shadow: 6px -6px 0 3px var(--nav-bg);
+    }
+
+    .nav-btn.active .icon-bubble::after {
+      content: '';
+      position: absolute;
+      top: 23px;
+      right: -19px;
+      width: 20px;
+      height: 20px;
+      background: transparent;
+      border-top-left-radius: 20px;
+      box-shadow: -6px -6px 0 3px var(--nav-bg);
+    }
+
+    @keyframes popUp {
+      0% { transform: scale(0.5) translateY(20px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-title">Liquid Screen Studio</div>
+  <div class="app-sub">Background Capture & Storage</div>
+
+  <div class="container">
+
+    <div id="mobileWarn" class="mobile-warning">
+      ⚠️ <strong>Mobile Browser Detected:</strong> Mobile operating systems (Android/iOS) block web-based screen recording. Please open this page on a <strong>Desktop Browser</strong> (Chrome, Edge, or Mac/PC) to record your screen.
+    </div>
+
+    <!-- TAB 1: STUDIO -->
+    <div id="tab-studio" class="tab-content active">
+      <div class="card">
+        <div class="preview-box">
+          <video id="liveVideo" autoplay muted playsinline style="display:none;"></video>
+          <div id="placeholder">
+            <svg style="width:36px;height:36px;" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            <div>Live recording feed will show here</div>
+          </div>
+        </div>
+
+        <div id="timer" class="timer">00:00:00</div>
+
+        <div class="btn-grid">
+          <button id="startBtn" class="btn btn-start" onclick="startRecording()">Start Capture</button>
+          <button id="stopBtn" class="btn btn-stop" onclick="stopRecording()" disabled>Stop & Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: LIBRARY -->
+    <div id="tab-library" class="tab-content">
+      <div class="card" style="text-align:center; color:var(--muted); padding:2rem;">
+        No recordings saved yet.
+      </div>
+    </div>
+
+    <!-- TAB 3: GUIDE -->
+    <div id="tab-guide" class="tab-content">
+      <div class="card" style="font-size:0.9rem; line-height:1.6; color:#ccc;">
+        <h3 style="color:#fff; margin-bottom:8px;">How it Works</h3>
+        <p>1. Open this page on a Desktop computer.</p>
+        <p>2. Click <strong>Start Capture</strong> and choose "Entire Screen".</p>
+        <p>3. You can minimize the browser and navigate anywhere while it records in the background.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LIQUID NAVBAR -->
+  <nav class="nav-wrapper">
+    <div class="nav-btn active" onclick="switchTab('studio', this)">
+      <div class="icon-bubble">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </div>
+      <span class="nav-label">Studio</span>
+    </div>
+
+    <div class="nav-btn" onclick="switchTab('library', this)">
+      <div class="icon-bubble">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <span class="nav-label">Library</span>
+    </div>
+
+    <div class="nav-btn" onclick="switchTab('guide', this)">
+      <div class="icon-bubble">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </div>
+      <span class="nav-label">Guide</span>
+    </div>
+  </nav>
+
+  <script>
+    // Detect mobile browser environment
+    if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.location.protocol === 'content:') {
+      document.getElementById('mobileWarn').style.display = 'block';
+    }
+
+    function switchTab(tabId, element) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabId).classList.add('active');
+      element.classList.add('active');
+    }
+
+    let mediaRecorder, stream, chunks = [], timerInt, startTime;
+
+    async function startRecording() {
+      try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        const video = document.getElementById('liveVideo');
+        video.srcObject = stream;
+        video.style.display = 'block';
+        document.getElementById('placeholder').style.display = 'none';
+
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => chunks.push(e.data);
+        mediaRecorder.start();
+
+        startTime = Date.now();
+        timerInt = setInterval(() => {
+          let s = Math.floor((Date.now() - startTime) / 1000);
+          document.getElementById('timer').textContent = new Date(s * 1000).toISOString().substr(11, 8);
+        }, 1000);
+
+        document.getElementById('startBtn').disabled = true;
+        document.getElementById('stopBtn').disabled = false;
+      } catch (e) {
+        alert("Recording cancelled or unsupported on this device.");
+      }
+    }
+
+    function stopRecording() {
+      clearInterval(timerInt);
+      if (mediaRecorder) mediaRecorder.stop();
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      document.getElementById('startBtn').disabled = false;
+      document.getElementById('stopBtn').disabled = true;
+    }
+  </script>
+
+</body>
+</html>
